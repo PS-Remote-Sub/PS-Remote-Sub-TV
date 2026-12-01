@@ -10,3 +10,7 @@ captures/
 keystore.properties
 *.jks
 docs/superpowers
+
+webos/node_modules/
+webos/dist/
+webos/out/

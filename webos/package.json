@@ -1,0 +1,20 @@
+{
+  "name": "psrs-tv-webos",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "package": "node build.mjs && ares-package -n dist/app dist/service -o out",
+    "sim": "ares-launch -s 26 dist/app"
+  },
+  "devDependencies": {
+    "@types/node": "22.9.0",
+    "@webos-tools/cli": "3.2.6",
+    "esbuild": "0.24.0",
+    "typescript": "5.6.3",
+    "vitest": "2.1.5"
+  }
+}
