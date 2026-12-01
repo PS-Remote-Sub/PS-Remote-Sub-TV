@@ -1,9 +1,9 @@
 {
-  "id": "th.psrs.tvoverlay.service",
+  "id": "com.psrs.tvoverlay.service",
   "description": "PSRS TV Overlay beacon listener",
   "services": [
     {
-      "name": "th.psrs.tvoverlay.service",
+      "name": "com.psrs.tvoverlay.service",
       "description": "Streams PS Remote Sub PC beacons heard on UDP 47610"
     }
   ]

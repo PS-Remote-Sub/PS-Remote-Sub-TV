@@ -7,7 +7,7 @@ import { Renderer } from './renderer';
 import { SseClient } from './sse';
 import { KeepVisible, listInputs, switchTo } from './tvPlatform';
 
-const SERVICE_URI = 'luna://th.psrs.tvoverlay.service/subscribe';
+const SERVICE_URI = 'luna://com.psrs.tvoverlay.service/subscribe';
 const RESUBSCRIBE_MS = 3_000;
 const KEY_BACK = 461;
 

@@ -4,7 +4,7 @@ import type { LunaCall } from './luna';
 // TV-only calls. None of these is documented by LG for third-party apps (see the spec's platform facts); they are
 // copied from Developer Mode apps that use them on real TVs and are NOT tested on hardware here. Nothing throws.
 
-export const APP_ID = 'th.psrs.tvoverlay';
+export const APP_ID = 'com.psrs.tvoverlay';
 /** The overlay window is hidden 120 s after launch unless user activity is reported; ping well inside that. */
 export const KEEP_VISIBLE_MS = 45_000;
 /** Time for the input app to come up before this app is relaunched on top of it. */

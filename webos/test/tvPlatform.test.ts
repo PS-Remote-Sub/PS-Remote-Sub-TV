@@ -47,7 +47,7 @@ describe('switchTo', () => {
     expect(await switchTo('com.webos.app.hdmi1', call, wait)).toBe(true);
     expect(call.mock.calls).toEqual([
       ['luna://com.webos.applicationManager/launch', { id: 'com.webos.app.hdmi1' }],
-      ['luna://com.webos.applicationManager/launch', { id: 'th.psrs.tvoverlay', params: { resumeOverlay: true } }],
+      ['luna://com.webos.applicationManager/launch', { id: 'com.psrs.tvoverlay', params: { resumeOverlay: true } }],
     ]);
     expect(wait).toHaveBeenCalledWith(1_000);
   });
