@@ -174,3 +174,51 @@ repo นี้ใช้ [gitleaks](https://github.com/gitleaks/gitleaks) กั�
 - **ถ้าแจ้งเตือนผิด:** ใส่ comment `gitleaks:allow` ท้ายบรรทัดนั้น หรือเพิ่ม path/ค่าไว้ใต้ `[allowlist]` ใน `.gitleaks.toml`
 - **ถ้าสิ่งที่เจออยู่ใน history ที่ push ไปแล้ว** (CI แดงทุก branch): `gitleaks:allow` ใช้ได้เฉพาะเมื่ออยู่ใน commit เดียวกับบรรทัดนั้น ให้คัดลอกบรรทัด `Fingerprint:` จาก log ของ CI ไปใส่ในไฟล์ `.gitleaksignore` ที่ root ของ repo บรรทัดละหนึ่งรายการ (ถ้าเป็น secret จริง ให้ rotate ก่อน)
 - **ถ้า secret จริงหลุดเข้า commit ไปแล้ว:** ให้ rotate key นั้นทันที การลบออกใน commit ถัดไปไม่พอ เพราะยังค้างอยู่ใน history
+
+## webOS (LG)
+
+แอปเวอร์ชัน LG webOS อยู่ในโฟลเดอร์ `webos/` ทำงานเหมือนแอป Android: ฟัง beacon ของคอมที่พอร์ต 47610 (ผ่าน JS service) เชื่อม `/tv/events` แล้ววาดกล่องซับตำแหน่งเดียวกับ Android รองรับ webOS TV 22 ขึ้นไป ใช้ได้เฉพาะ **Developer Mode** (LG ไม่มี API ให้แอปทั่วไปลอยทับช่อง HDMI แอปนี้ใช้ค่า `defaultWindowType: "overlay"` ที่ LG ไม่ได้ประกาศไว้ จึงขึ้น LG Content Store ไม่ได้ และอาจใช้ไม่ได้ในอัปเดตอนาคต) ใช้ไม่ได้บน webOS TV Lite
+
+### Build และทดสอบ
+
+ต้องมี Node 22 ขึ้นไป:
+
+```bash
+cd webos
+npm ci
+npm run typecheck && npm test
+npm run package        # ได้ out/com.psrs.tvoverlay_<version>_all.ipk
+```
+
+### รันบน Simulator (Mac Apple Silicon)
+
+1. ดาวน์โหลด webOS TV 26 Simulator จาก https://webostv.developer.lge.com/develop/tools/simulator-installation
+2. `npm run build` แล้วเปิดคอมปลอม `node tools/fake-pc.mjs` (ส่ง beacon และซับตัวอย่างวนทีละฉาก ดูตัวเลือกบรรทัดบนสุดของไฟล์)
+3. `npx ares-launch -s 26 -sp <โฟลเดอร์ simulator> dist/app`
+4. ใน simulator เลือก **File > Add Service** แล้วเลือกโฟลเดอร์ `webos/dist/service`
+
+ข้อควรรู้เรื่อง simulator (ทดสอบจริงแล้วกับ webOS TV 26 Simulator 1.5.0):
+- `ares-launch -s` ส่งแอปให้ simulator ได้ตอนเปิดใหม่เท่านั้น ถ้า simulator เปิดค้างอยู่ให้ปิดก่อน (Cmd+Q) แล้วค่อยสั่งใหม่
+- service ที่เพิ่มไว้ใน File > Add Service จะถูกจำไว้ ไม่ต้องเพิ่มซ้ำ
+- simulator หา JS service จากคำว่า `com` ใน id (บั๊กของ simulator) แอปนี้จึงใช้ id `com.psrs.tvoverlay` ส่วนแอป Android ยังเป็น `th.psrs.tvoverlay`
+- คอมปลอมส่ง beacon ไปที่ที่อยู่เดียว (`--to`, ค่าเริ่มต้น 255.255.255.255; ถ้าไม่มีเครือข่ายใช้ `--to 127.0.0.1`)
+- อยากดู console ของแอป ให้รัน simulator ตรง ๆ ด้วย `ELECTRON_ENABLE_LOGGING=1 "<โฟลเดอร์ simulator>/webOS_TV_26_Simulator_1.5.0.app/Contents/MacOS/webOS_TV_26_Simulator_1.5.0" "$PWD/dist/app"` แล้วดูบรรทัด `[psrs]`
+
+Simulator ไม่มีช่อง HDMI จึงทดสอบการลอยทับภาพเกมและการสลับช่องไม่ได้
+
+### ติดตั้งบนทีวี (Developer Mode)
+
+1. สมัครบัญชี LG Developer ติดตั้งแอป **Developer Mode** จาก LG Content Store บนทีวี ล็อกอินแล้วเปิด Dev Mode Status และ Key Server
+2. `npx ares-setup-device` เพิ่มทีวี (IP ตามที่แอป Developer Mode แสดง) แล้ว `npx ares-novacom --device <ชื่อ> --getkey` ใส่ passphrase จากแอป
+3. `npx ares-install --device <ชื่อ> out/com.psrs.tvoverlay_<version>_all.ipk`
+4. เปิด **PSRS TV Overlay** จากหน้าแอป เลือกช่อง HDMI ที่ต่อ PS5 ในแผง แอปจะสลับไปช่องนั้นแล้วลอยซับทับ กด Back เพื่อซ่อน/แสดงแผง
+
+Developer Mode มีอายุ session (สูงสุด 1000 ชั่วโมง) ต่ออายุได้ในแอป Developer Mode หรือ `npx ares-launch --device <ชื่อ> com.palmdts.devmode -p extend=true` ถ้าหมดอายุ ทีวีจะลบแอปที่ติดตั้งเองทิ้ง
+
+### ยังไม่ได้ทดสอบบนทีวีจริง
+
+- การลอยทับช่อง HDMI, การสลับช่อง (`com.webos.service.eim`) และการกันหน้าต่างถูกซ่อนหลัง 120 วินาที (`restartUserActivityTimer`)
+- ทีวีรับ UDP broadcast จากคอมได้หรือไม่
+- ฟอนต์ไทยตัวหนาบนทีวี และผลกับ Game Optimizer / ALLM / HDR / VRR
+
+ดูบันทึกการทำงานผ่าน `npx ares-inspect --device <ชื่อ> com.psrs.tvoverlay` (แอปไม่เก็บไฟล์บันทึกแบบแอป Android)
