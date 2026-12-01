@@ -31,8 +31,19 @@ body {
   border-radius: 16px;
   overflow: hidden;
 }
+/*
+ * webOS injects `* { font-family: …; font-weight: 400 !important }` into every element, so the spans inside a caption
+ * never inherit its font: set it on them directly (the weight needs !important). The simulator registers LG's fonts
+ * as separate families ("LG Smart UI Bold" is a real bold with Thai); font-synthesis: none stops a second, synthetic
+ * bold on top of it, while fallback fonts still use their own bold faces.
+ */
+.caption,
+.caption * {
+  font-family: "LG Smart UI Bold", "LG Smart UI", "Noto Sans Thai", "Tahoma", sans-serif;
+  font-weight: bold !important;
+  font-synthesis: none;
+}
 .caption {
-  font-weight: bold;
   text-align: center;
   white-space: pre-wrap;
   overflow-wrap: break-word;
@@ -67,7 +78,8 @@ body {
 .panel {
   position: absolute;
   left: 48px;
-  top: 48px;
+  /* Below the connected banner (top 48px, ~56px tall) so the two never overlap. */
+  top: 120px;
   width: 720px;
   padding: 24px 32px;
   border-radius: 16px;
