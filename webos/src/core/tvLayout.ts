@@ -111,6 +111,12 @@ export function fontFit(preferred: number, boxH: number, heightAt: (size: number
   const minSize = Math.min(MIN_FIT_FONT_SIZE, preferred);
   let size = preferred;
   while (size >= minSize) {
+    // The measured height includes padding, so a size above boxH never fits: jump in whole steps (bounded work, and
+    // `fround(size - 1) === size` would otherwise loop forever at huge sizes).
+    if (size > boxH) {
+      size = Math.fround(size - Math.ceil(size - boxH));
+      continue;
+    }
     if (heightAt(size) <= boxH) return size;
     size = Math.fround(size - 1);
   }

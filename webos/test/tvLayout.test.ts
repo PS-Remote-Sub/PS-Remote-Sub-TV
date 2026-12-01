@@ -81,6 +81,18 @@ describe('fontFit', () => {
   it('preferred below 16 is the minimum', () => expect(L.fontFit(12, 10, threeLines)).toBe(12));
   it('fractional preferred is tried first', () => expect(L.fontFit(28.5, 84, threeLines)).toBe(27.5));
   it('minimum is 16', () => expect(L.MIN_FIT_FONT_SIZE).toBe(16));
+  it.each([3e8, 1e6])('huge preferred %d returns promptly', (preferred) => {
+    let calls = 0;
+    const counted = (s: number) => {
+      calls += 1;
+      return threeLines(s);
+    };
+    expect(L.fontFit(preferred, 100, counted)).toBe(33);
+    expect(calls).toBeLessThan(100);
+  });
+  it('huge preferred with nothing fitting returns the minimum', () => {
+    expect(L.fontFit(3e8, 10, threeLines)).toBe(16);
+  });
 });
 
 describe('rounding and frame', () => {
