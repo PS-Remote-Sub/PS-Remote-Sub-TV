@@ -118,7 +118,9 @@ export function fontFit(preferred: number, boxH: number, heightAt: (size: number
       continue;
     }
     if (heightAt(size) <= boxH) return size;
-    size = Math.fround(size - 1);
+    const next = Math.fround(size - 1);
+    if (next === size) return minSize; // a step of 1 is lost at this magnitude: stop instead of spinning
+    size = next;
   }
   return minSize;
 }

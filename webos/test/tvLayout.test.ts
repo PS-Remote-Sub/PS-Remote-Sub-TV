@@ -90,6 +90,15 @@ describe('fontFit', () => {
     expect(L.fontFit(preferred, 100, counted)).toBe(33);
     expect(calls).toBeLessThan(100);
   });
+  it.each([-3e8, -Infinity, Infinity])('degenerate preferred %d returns promptly with the minimum', (preferred) => {
+    let calls = 0;
+    const never = () => {
+      calls += 1;
+      return 1e9;
+    };
+    expect(L.fontFit(preferred, 100, never)).toBe(Math.min(L.MIN_FIT_FONT_SIZE, preferred));
+    expect(calls).toBeLessThan(5);
+  });
   it('huge preferred with nothing fitting returns the minimum', () => {
     expect(L.fontFit(3e8, 10, threeLines)).toBe(16);
   });
