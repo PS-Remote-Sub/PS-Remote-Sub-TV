@@ -55,8 +55,11 @@ export const lunaCall: LunaCall = (uri, params) =>
   });
 
 /**
- * A Luna subscription: every answer with returnValue other than false goes to onResponse; a false one (or a missing
- * bridge) goes to onError. Returns a function that cancels the subscription.
+ * A Luna subscription: every answer with returnValue other than false goes to onResponse. A false answer, an
+ * unparsable one, or a bridge that throws ends the subscription and goes to onError (also when there is no bridge).
+ * After onError the subscription is over (the returned function is then a no-op); subscribe again to resume.
+ * onError may run synchronously, before lunaSubscribe returns. Returns a function that cancels the subscription;
+ * calling it more than once, or after an error, does nothing. Never throws.
  */
 export function lunaSubscribe(
   uri: string,
@@ -69,17 +72,41 @@ export function lunaSubscribe(
     onError('no PalmServiceBridge');
     return () => {};
   }
-  const b = new Ctor();
-  pending.add(b);
-  b.onservicecallback = (msg) => {
-    const r = parse(msg);
-    if (r.returnValue === false) onError(r.errorText ?? 'returnValue false');
-    else onResponse(r);
-  };
-  b.call(uri, JSON.stringify({ ...params, subscribe: true }));
-  return () => {
+  let b: PalmBridge | null = null;
+  let done = false;
+  /** Ends the subscription: no more callbacks reach the caller, and the bridge is cancelled once. */
+  const finish = () => {
+    done = true;
+    if (b === null) return;
     pending.delete(b);
     b.onservicecallback = null;
-    b.cancel();
+    try {
+      b.cancel();
+    } catch {
+      // the bridge is already gone; nothing else to clean up
+    }
+  };
+  const fail = (reason: string) => {
+    if (done) return;
+    finish();
+    onError(reason);
+  };
+  try {
+    const bridge = new Ctor();
+    b = bridge;
+    pending.add(bridge);
+    bridge.onservicecallback = (msg) => {
+      if (done) return;
+      const r = parse(msg);
+      if (r.returnValue === false) fail(r.errorText ?? 'returnValue false');
+      else onResponse(r);
+    };
+    bridge.call(uri, JSON.stringify({ ...params, subscribe: true }));
+  } catch (e) {
+    fail(e instanceof Error ? e.message : String(e));
+  }
+  return () => {
+    if (done) return;
+    finish();
   };
 }
