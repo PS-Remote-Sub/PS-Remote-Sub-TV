@@ -220,5 +220,9 @@ Developer Mode มีอายุ session (สูงสุด 1000 ชั่ว�
 - การลอยทับช่อง HDMI, การสลับช่อง (`com.webos.service.eim`) และการกันหน้าต่างถูกซ่อนหลัง 120 วินาที (`restartUserActivityTimer`)
 - ทีวีรับ UDP broadcast จากคอมได้หรือไม่
 - ฟอนต์ไทยตัวหนาบนทีวี และผลกับ Game Optimizer / ALLM / HDR / VRR
+- ตอนสลับช่อง แอปรอ 1 วินาทีด้วย setTimeout ขณะอยู่เบื้องหลัง ถ้าทีวีหยุดตัวจับเวลาของแอปที่ซ่อนอยู่ แอปอาจไม่กลับมาลอยทับ (ทางแก้: ย้ายลำดับ launch → รอ → relaunch ไปไว้ใน JS service)
+- webOS 22/23 (Chromium 87/94) ไม่รองรับ `font-synthesis: none` ตัวซับอาจหนากว่าที่ควร
+
+ไม่ได้ใส่ `requiredACG` ใน appinfo.json โดยตั้งใจ — webOS 25 ลงไปไม่รองรับ ACG และบน webOS 26 การประกาศจะเปิดการบังคับสิทธิ์ ซึ่งอาจปิดกั้นการเรียก `com.webos.service.eim` และ `restartUserActivityTimer` ที่ไม่มีเอกสาร; webOS 27 จะบังคับให้ต้องมี ต้องกลับมาทำตอนนั้น
 
 ดูบันทึกการทำงานผ่าน `npx ares-inspect --device <ชื่อ> com.psrs.tvoverlay` (แอปไม่เก็บไฟล์บันทึกแบบแอป Android)
