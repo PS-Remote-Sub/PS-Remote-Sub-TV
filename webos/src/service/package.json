@@ -1,0 +1,6 @@
+{
+  "name": "com.psrs.tvoverlay.service",
+  "version": "1.0.0",
+  "description": "PSRS TV Overlay beacon listener",
+  "main": "index.js"
+}

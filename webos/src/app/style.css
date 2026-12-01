@@ -1,0 +1,124 @@
+/* Sizes are 1080p screen pixels; the Android app's dp values x2 (xhdpi). Box padding/gap live in renderer.ts. */
+html,
+body {
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: transparent;
+}
+body {
+  font-family: "LG Smart UI", "Noto Sans Thai", "Tahoma", sans-serif;
+  color: #fff;
+}
+#overlay {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.box,
+.frame {
+  position: absolute;
+  box-sizing: border-box;
+}
+.box {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 16px;
+  overflow: hidden;
+}
+/*
+ * webOS injects `* { font-family: …; font-weight: 400 !important }` into every element, so the spans inside a caption
+ * never inherit its font: set it on them directly (the weight needs !important). The simulator registers LG's fonts
+ * as separate families ("LG Smart UI Bold" is a real bold with Thai); font-synthesis: none stops a second, synthetic
+ * bold on top of it, while fallback fonts still use their own bold faces.
+ */
+.caption,
+.caption * {
+  font-family: "LG Smart UI Bold", "LG Smart UI", "Noto Sans Thai", "Tahoma", sans-serif;
+  font-weight: bold !important;
+  font-synthesis: none;
+}
+.caption {
+  text-align: center;
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+  line-height: 1.25;
+  text-shadow: 0 2px 4px #000;
+}
+.box > .caption {
+  width: 100%;
+}
+.measure {
+  position: absolute;
+  left: -10000px;
+  top: 0;
+  visibility: hidden;
+  display: inline-block;
+  box-sizing: border-box;
+}
+.frame {
+  border: 4px solid #fff;
+}
+.banner {
+  position: absolute;
+  top: 48px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 8px 20px;
+  border-radius: 16px;
+  background: rgba(51, 51, 51, 0.667);
+  font-size: 28px;
+  white-space: nowrap;
+}
+.panel {
+  position: absolute;
+  left: 48px;
+  /* Below the connected banner (top 48px, ~56px tall) so the two never overlap. */
+  top: 120px;
+  width: 720px;
+  padding: 24px 32px;
+  border-radius: 16px;
+  background: rgba(20, 20, 20, 0.92);
+  font-size: 26px;
+  line-height: 1.4;
+}
+.panel[hidden],
+.panel [hidden] {
+  display: none;
+}
+.panel h1 {
+  margin: 0 0 12px;
+  font-size: 32px;
+}
+.panel p {
+  margin: 4px 0;
+}
+.panel .hint {
+  color: #bbb;
+  font-size: 22px;
+}
+.panel .message {
+  color: #ffb74d;
+}
+.panel button {
+  display: block;
+  width: 100%;
+  margin: 8px 0 0;
+  padding: 10px 16px;
+  font: inherit;
+  color: #fff;
+  text-align: left;
+  background: #333;
+  border: 2px solid transparent;
+  border-radius: 10px;
+}
+.panel button:focus {
+  outline: none;
+  border-color: #fff;
+  background: #555;
+}

@@ -1,0 +1,17 @@
+{
+  "id": "com.psrs.tvoverlay",
+  "version": "1.0.0",
+  "vendor": "PS Remote Sub",
+  "type": "web",
+  "main": "index.html",
+  "title": "PSRS TV Overlay",
+  "icon": "icon.png",
+  "largeIcon": "largeIcon.png",
+  "resolution": "1920x1080",
+  "transparent": true,
+  "defaultWindowType": "overlay",
+  "handlesRelaunch": true,
+  "noSplashOnLaunch": true,
+  "spinnerOnLaunch": false,
+  "disableBackHistoryAPI": true
+}
