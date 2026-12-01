@@ -70,7 +70,10 @@ describe('BeaconHub', () => {
     hub.request(bad);
     hub.request(good);
     bad.respond.mockImplementation(() => { throw new Error('gone'); });
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
     made[0].onBeacon(B);
     expect(good.respond).toHaveBeenCalledWith({ returnValue: true, beacon: B });
+    expect(warn).toHaveBeenCalled();
+    warn.mockRestore();
   });
 });

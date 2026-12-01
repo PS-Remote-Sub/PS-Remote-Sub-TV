@@ -56,4 +56,53 @@ describe('BeaconSocket', () => {
     await sleep(100);
     expect(got).toEqual([]);
   });
+
+  it('reports a bind error, then rebinds after retryMs once the port is free', async () => {
+    // A plain socket without reuseAddr holds the port, so BeaconSocket's bind fails with EADDRINUSE.
+    const blocker = dgram.createSocket('udp4');
+    const port = await new Promise<number>((r) => blocker.bind(0, () => r(blocker.address().port)));
+    const errors: string[] = [];
+    const listens: number[] = [];
+    const got: PcBeacon[] = [];
+    sock = new BeaconSocket({
+      port,
+      retryMs: 50,
+      onBeacon: (b) => got.push(b),
+      onError: (r) => errors.push(r),
+      onListening: (p) => listens.push(p),
+    });
+    sock.start();
+    await waitFor(() => errors.length === 1);
+    expect(errors[0]).toMatch(/EADDRINUSE/);
+    expect(listens).toEqual([]);
+    blocker.close();
+    await waitFor(() => listens.length === 1);
+    expect(listens[0]).toBe(port);
+    const send = sender(port);
+    await send(VALID);
+    await waitFor(() => got.length === 1);
+    expect(got[0]).toEqual({ id: 'pc-1', name: 'DESK', host: '127.0.0.1', port: 5000 });
+    expect(errors).toHaveLength(1);
+  });
+
+  it('stop() during the retry window prevents the rebind', async () => {
+    const blocker = dgram.createSocket('udp4');
+    const port = await new Promise<number>((r) => blocker.bind(0, () => r(blocker.address().port)));
+    const errors: string[] = [];
+    const listens: number[] = [];
+    sock = new BeaconSocket({
+      port,
+      retryMs: 50,
+      onBeacon: () => {},
+      onError: (r) => errors.push(r),
+      onListening: (p) => listens.push(p),
+    });
+    sock.start();
+    await waitFor(() => errors.length === 1);
+    sock.stop();
+    blocker.close();
+    await sleep(150);
+    expect(listens).toEqual([]);
+    expect(errors).toHaveLength(1);
+  });
 });

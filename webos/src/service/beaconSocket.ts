@@ -54,7 +54,11 @@ export class BeaconSocket {
     });
     s.on('error', (err: Error) => {
       if (s !== this.socket) return;
-      this.o.onError(err.message);
+      try {
+        this.o.onError(err.message);
+      } catch (e) {
+        console.warn('[psrs-service] error callback failed', e);
+      }
       this.close();
       if (this.running) {
         this.retry = setTimeout(() => {
