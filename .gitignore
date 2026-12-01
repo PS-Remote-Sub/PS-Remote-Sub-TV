@@ -9,3 +9,4 @@ captures/
 .cxx/
 keystore.properties
 *.jks
+docs/superpowers
