@@ -1,13 +1,14 @@
 import type { PcBeacon } from '../core/beacon';
 import { Feed } from './feed';
 import type { KeyValueStore } from './feed';
+import { createLifecycle, parseLaunchParams, systemObject } from './lifecycle';
+import type { SystemObject } from './lifecycle';
 import { lunaSubscribe } from './luna';
 import { Panel, SWITCH_FAILED } from './panel';
 import { Renderer } from './renderer';
 import { SseClient } from './sse';
-import { KeepVisible, listInputs, switchTo } from './tvPlatform';
+import { KeepVisible, SERVICE_URI, listInputs, switchTo } from './tvPlatform';
 
-const SERVICE_URI = 'luna://com.psrs.tvoverlay.service/subscribe';
 const RESUBSCRIBE_MS = 3_000;
 const KEY_BACK = 461;
 
@@ -71,11 +72,9 @@ function isBeacon(v: unknown): v is PcBeacon {
   return typeof o.id === 'string' && typeof o.name === 'string' && typeof o.host === 'string' && typeof o.port === 'number';
 }
 
-/** Follows the JS service's beacon stream; resubscribes 3 s after it ends. */
+/** Follows the JS service's beacon stream; resubscribes 3 s after it ends (an error ends the subscription). */
 function subscribeBeacons(): void {
-  let ended = false;
-  let cancel: (() => void) | null = null;
-  cancel = lunaSubscribe(
+  lunaSubscribe(
     SERVICE_URI,
     {},
     (r) => {
@@ -83,42 +82,27 @@ function subscribeBeacons(): void {
       else if (r.status === 'error') log(`beacon socket error: ${String(r.reason)}`);
     },
     (reason) => {
-      if (ended) return;
-      ended = true;
       log(`beacon subscription lost: ${reason}`);
-      cancel?.();
       setTimeout(subscribeBeacons, RESUBSCRIBE_MS);
     },
   );
 }
 
-function launchParams(): unknown {
-  try {
-    const raw = (window as unknown as { PalmSystem?: { launchParams?: string } }).PalmSystem?.launchParams;
-    return raw ? JSON.parse(raw) : {};
-  } catch {
-    return {};
-  }
-}
+const system = (): SystemObject | undefined =>
+  systemObject(window as unknown as { webOSSystem?: SystemObject; PalmSystem?: SystemObject });
 
-/** Relaunched over an input by switchTo → overlay mode; any other launch → show the panel. */
-function onLaunch(params: unknown): void {
-  const resume = typeof params === 'object' && params !== null && (params as { resumeOverlay?: unknown }).resumeOverlay === true;
-  if (resume) {
-    panel.hide();
-    keepVisible.set(true);
-  } else {
-    panel.show();
-    keepVisible.set(false);
-  }
-}
+const lifecycle = createLifecycle({
+  panel,
+  keepVisible,
+  activate: () => system()?.activate?.(),
+  log,
+});
 
-document.addEventListener('webOSRelaunch', (e) => onLaunch((e as CustomEvent).detail));
+document.addEventListener('webOSRelaunch', (e) => lifecycle.onRelaunch((e as CustomEvent).detail));
 document.addEventListener('keydown', (e) => {
   if (e.keyCode === KEY_BACK) {
     e.preventDefault();
-    if (panel.visible) panel.hide();
-    else panel.show();
+    lifecycle.onBack();
     return;
   }
   if (panel.visible && panel.handleKey(e)) e.preventDefault();
@@ -130,4 +114,4 @@ panel.setStatus(feed.status());
 feed.start();
 subscribeBeacons();
 void listInputs().then((inputs) => panel.setInputs(inputs));
-onLaunch(launchParams());
+lifecycle.start(parseLaunchParams(system()?.launchParams));

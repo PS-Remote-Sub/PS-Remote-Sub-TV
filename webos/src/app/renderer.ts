@@ -80,10 +80,6 @@ export class Renderer {
     }
   }
 
-  clear(): void {
-    this.root.textContent = '';
-  }
-
   /** Measure with the same markup and CSS the boxes are drawn with. */
   private readonly measure: Measure = (lines, fontPx, maxWidthPx) => {
     const m = this.measurer;

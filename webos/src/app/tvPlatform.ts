@@ -5,6 +5,8 @@ import type { LunaCall } from './luna';
 // copied from Developer Mode apps that use them on real TVs and are NOT tested on hardware here. Nothing throws.
 
 export const APP_ID = 'com.psrs.tvoverlay';
+/** The JS service's beacon stream. */
+export const SERVICE_URI = `luna://${APP_ID}.service/subscribe`;
 /** The overlay window is hidden 120 s after launch unless user activity is reported; ping well inside that. */
 export const KEEP_VISIBLE_MS = 45_000;
 /** Time for the input app to come up before this app is relaunched on top of it. */
