@@ -1,7 +1,9 @@
 #!/usr/bin/env node
 // Fake PS Remote Sub PC for testing the webOS app without the real PC app: UDP beacon on 47610 and
 // GET /tv/events (Server-Sent Events) cycling through scripted scenes.
-// Usage: node tools/fake-pc.mjs [--port 5099] [--scene <name>] [--interval 8] [--cors]
+// Usage: node tools/fake-pc.mjs [--port 5099] [--scene <name>] [--interval 8] [--cors] [--to 255.255.255.255]
+// The beacon goes to ONE address (--to; use 127.0.0.1 without a network): one PC heard from two addresses makes
+// the app reconnect every time the address changes, exactly like the Android app.
 import dgram from 'node:dgram';
 import http from 'node:http';
 import { parseArgs } from 'node:util';
@@ -12,6 +14,7 @@ const { values } = parseArgs({
     scene: { type: 'string' },
     interval: { type: 'string', default: '8' },
     cors: { type: 'boolean', default: false },
+    to: { type: 'string', default: '255.255.255.255' },
   },
 });
 const PORT = Number(values.port);
@@ -132,11 +135,9 @@ udp.bind(() => {
   udp.setBroadcast(true);
   const beacon = Buffer.from(JSON.stringify({ app: 'psrs', v: 1, id: 'fake-pc-1', name: 'FAKE-PC', port: PORT }));
   const tick = () => {
-    for (const host of ['255.255.255.255', '127.0.0.1']) {
-      udp.send(beacon, BEACON_PORT, host, (err) => {
-        if (err) console.warn(`beacon to ${host}: ${err.message}`);
-      });
-    }
+    udp.send(beacon, BEACON_PORT, values.to, (err) => {
+      if (err) console.warn(`beacon to ${values.to}: ${err.message}`);
+    });
   };
   tick();
   setInterval(tick, 2_000);
